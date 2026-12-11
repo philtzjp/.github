@@ -1,0 +1,156 @@
+name: xcode-cloud
+
+on:
+  workflow_call:
+    inputs:
+      action:
+        description: Operation to execute (status, assign, or deploy)
+        required: true
+        type: string
+      beta-group-id:
+        description: App Store Connect internal beta group ID
+        required: true
+        type: string
+      app-id:
+        description: App Store Connect app ID (required when action is status)
+        required: false
+        type: string
+        default: ""
+      ci-workflow-id:
+        description: Xcode Cloud workflow ID (required when action is assign or deploy)
+        required: false
+        type: string
+        default: ""
+      wait-for-version:
+        description: Marketing version to wait for VALID state in TestFlight (status only)
+        required: false
+        type: string
+        default: ""
+      wait-timeout-seconds:
+        description: Maximum seconds to wait for TestFlight processing (status only)
+        required: false
+        type: number
+        default: 1800
+      build-limit:
+        description: Number of recent builds to display (status only)
+        required: false
+        type: number
+        default: 5
+      commit-sha:
+        description: Commit SHA built by Xcode Cloud (assign only; defaults to github.sha)
+        required: false
+        type: string
+        default: ""
+      git-branch:
+        description: Branch name to build in Xcode Cloud (deploy only)
+        required: false
+        type: string
+        default: main
+      assign-beta-group:
+        description: Assign the resulting build to the internal beta group (deploy only)
+        required: false
+        type: boolean
+        default: true
+      build-timeout-seconds:
+        description: Maximum seconds to wait for Xcode Cloud build completion (deploy only)
+        required: false
+        type: number
+        default: 3600
+      processing-timeout-seconds:
+        description: Maximum seconds to wait for TestFlight processing (assign and deploy)
+        required: false
+        type: number
+        default: 1800
+      node-version:
+        description: Node.js version to run helper scripts
+        required: false
+        type: string
+        default: "26"
+      timeout-minutes:
+        description: Job timeout in minutes (0 uses 90 for deploy and 40 for status/assign)
+        required: false
+        type: number
+        default: 0
+    secrets:
+      ASC_ISSUER_ID:
+        description: App Store Connect API Issuer ID
+        required: true
+      ASC_KEY_ID:
+        description: App Store Connect API Key ID
+        required: true
+      ASC_PRIVATE_KEY:
+        description: App Store Connect API private key (.p8 contents)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  xcode-cloud:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes > 0 && inputs.timeout-minutes || (inputs.action == 'deploy' && 90 || 40) }}
+    steps:
+      - name: Validate action
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+        run: |
+          case "$ACTION" in
+            status|assign|deploy) ;;
+            *)
+              echo "Unsupported action: $ACTION (expected status, assign, or deploy)" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout helper scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          sparse-checkout: .github/scripts/xcode-cloud
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Fetch TestFlight status
+        if: ${{ inputs.action == 'status' }}
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_APP_ID: ${{ inputs.app-id }}
+          ASC_BETA_GROUP_ID: ${{ inputs.beta-group-id }}
+          WAIT_FOR_VERSION: ${{ inputs.wait-for-version }}
+          WAIT_TIMEOUT_SECONDS: ${{ inputs.wait-timeout-seconds }}
+          BUILD_LIMIT: ${{ inputs.build-limit }}
+        run: node .github/scripts/xcode-cloud/testflight-status.mjs
+
+      - name: Assign Xcode Cloud build to beta group
+        if: ${{ inputs.action == 'assign' }}
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_CI_WORKFLOW_ID: ${{ inputs.ci-workflow-id }}
+          ASC_BETA_GROUP_ID: ${{ inputs.beta-group-id }}
+          COMMIT_SHA: ${{ inputs.commit-sha || github.sha }}
+          PROCESSING_TIMEOUT_SECONDS: ${{ inputs.processing-timeout-seconds }}
+        run: node .github/scripts/xcode-cloud/xcode-cloud-assign.mjs
+
+      - name: Deploy via Xcode Cloud and TestFlight
+        if: ${{ inputs.action == 'deploy' }}
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_CI_WORKFLOW_ID: ${{ inputs.ci-workflow-id }}
+          ASC_BETA_GROUP_ID: ${{ inputs.beta-group-id }}
+          GIT_BRANCH: ${{ inputs.git-branch }}
+          ASSIGN_BETA_GROUP: ${{ inputs.assign-beta-group }}
+          BUILD_TIMEOUT_SECONDS: ${{ inputs.build-timeout-seconds }}
+          PROCESSING_TIMEOUT_SECONDS: ${{ inputs.processing-timeout-seconds }}
+        run: node .github/scripts/xcode-cloud/xcode-cloud-deploy.mjs

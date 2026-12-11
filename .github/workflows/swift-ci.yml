@@ -1,0 +1,161 @@
+name: swift-ci
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: GitHub Actions macOS runner label
+        required: false
+        type: string
+        default: macos-latest
+      xcode-version:
+        description: Xcode version to select via setup-xcode (uses runner default when empty)
+        required: false
+        type: string
+        default: ""
+      submodules:
+        description: Checkout git submodules recursively
+        required: false
+        type: boolean
+        default: false
+      format-paths:
+        description: Space- or newline-separated paths to lint with swift format (skipped when empty)
+        required: false
+        type: string
+        default: ""
+      package-path:
+        description: SwiftPM package directory to test with swift test --package-path (skipped when empty)
+        required: false
+        type: string
+        default: ""
+      xcodebuild-project:
+        description: Path to .xcodeproj for xcodebuild
+        required: false
+        type: string
+        default: ""
+      xcodebuild-workspace:
+        description: Path to .xcworkspace for xcodebuild
+        required: false
+        type: string
+        default: ""
+      xcodebuild-scheme:
+        description: Scheme name to run with xcodebuild (skipped when empty)
+        required: false
+        type: string
+        default: ""
+      xcodebuild-destination:
+        description: Destination specifier for xcodebuild
+        required: false
+        type: string
+        default: "platform=macOS"
+      xcodebuild-action:
+        description: xcodebuild action (build, test, build-for-testing, or analyze)
+        required: false
+        type: string
+        default: build
+      xcodebuild-code-signing-allowed:
+        description: Allow code signing during xcodebuild (passes CODE_SIGNING_ALLOWED=NO when false)
+        required: false
+        type: boolean
+        default: false
+      run-vp-verify:
+        description: Setup Vite+ and run vp run verify for mixed Swift/TypeScript repositories
+        required: false
+        type: boolean
+        default: false
+      timeout-minutes:
+        description: Job timeout in minutes
+        required: false
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: ${{ inputs.submodules && 'recursive' || 'false' }}
+
+      - name: Select Xcode
+        if: ${{ inputs.xcode-version != '' }}
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: ${{ inputs.xcode-version }}
+
+      - name: Lint Swift formatting
+        if: ${{ inputs.format-paths != '' }}
+        shell: bash
+        env:
+          FORMAT_PATHS: ${{ inputs.format-paths }}
+        run: |
+          set -euo pipefail
+          paths=()
+          while IFS= read -r line; do
+            for path in $line; do
+              paths+=("$path")
+            done
+          done <<< "$FORMAT_PATHS"
+          swift format lint --strict --recursive "${paths[@]}"
+
+      - name: Test Swift package
+        if: ${{ inputs.package-path != '' }}
+        shell: bash
+        env:
+          PACKAGE_PATH: ${{ inputs.package-path }}
+        run: swift test --package-path "$PACKAGE_PATH"
+
+      - name: Run xcodebuild
+        if: ${{ inputs.xcodebuild-scheme != '' }}
+        shell: bash
+        env:
+          XCODEBUILD_PROJECT: ${{ inputs.xcodebuild-project }}
+          XCODEBUILD_WORKSPACE: ${{ inputs.xcodebuild-workspace }}
+          XCODEBUILD_SCHEME: ${{ inputs.xcodebuild-scheme }}
+          XCODEBUILD_DESTINATION: ${{ inputs.xcodebuild-destination }}
+          XCODEBUILD_ACTION: ${{ inputs.xcodebuild-action }}
+          XCODEBUILD_CODE_SIGNING_ALLOWED: ${{ inputs.xcodebuild-code-signing-allowed }}
+        run: |
+          set -euo pipefail
+          case "$XCODEBUILD_ACTION" in
+            build|test|build-for-testing|analyze) ;;
+            *)
+              echo "Unsupported xcodebuild-action: $XCODEBUILD_ACTION" >&2
+              exit 1
+              ;;
+          esac
+          args=()
+          if [ -n "$XCODEBUILD_WORKSPACE" ]; then
+            args+=(-workspace "$XCODEBUILD_WORKSPACE")
+          elif [ -n "$XCODEBUILD_PROJECT" ]; then
+            args+=(-project "$XCODEBUILD_PROJECT")
+          fi
+          args+=(-scheme "$XCODEBUILD_SCHEME")
+          if [ -n "$XCODEBUILD_DESTINATION" ]; then
+            args+=(-destination "$XCODEBUILD_DESTINATION")
+          fi
+          if [ "$XCODEBUILD_CODE_SIGNING_ALLOWED" != "true" ]; then
+            args+=(CODE_SIGNING_ALLOWED=NO)
+          fi
+          xcodebuild "${args[@]}" "$XCODEBUILD_ACTION"
+
+      - name: Setup Vite+
+        if: ${{ inputs.run-vp-verify }}
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install JS dependencies
+        if: ${{ inputs.run-vp-verify }}
+        run: vp install --frozen-lockfile
+
+      - name: Run Vite+ verify
+        if: ${{ inputs.run-vp-verify }}
+        run: vp run verify

@@ -1,0 +1,92 @@
+name: ts-ci
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version to install via setup-vp (auto-detected when empty)
+        required: false
+        type: string
+        default: ""
+      working-directory:
+        description: Working directory for install and CI commands
+        required: false
+        type: string
+        default: "."
+      run-test:
+        description: Run vp test
+        required: false
+        type: boolean
+        default: true
+      run-typecheck:
+        description: Run pnpm run typecheck (for Nuxt or Vue apps)
+        required: false
+        type: boolean
+        default: false
+      run-build:
+        description: Run vp run build
+        required: false
+        type: boolean
+        default: false
+      worker-dry-run-dir:
+        description: Directory containing a Cloudflare Worker to dry-run deploy (skipped when empty)
+        required: false
+        type: string
+        default: ""
+      timeout-minutes:
+        description: Job timeout in minutes
+        required: false
+        type: number
+        default: 15
+
+permissions:
+  contents: read
+
+env:
+  NUXT_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          cache: true
+          run-install: false
+          node-version: ${{ inputs.node-version }}
+          working-directory: ${{ inputs.working-directory }}
+
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+
+      - name: Verify
+        run: vp run verify
+
+      - name: Typecheck
+        if: ${{ inputs.run-typecheck }}
+        run: pnpm run typecheck
+
+      - name: Test
+        if: ${{ inputs.run-test }}
+        run: vp test
+
+      - name: Build
+        if: ${{ inputs.run-build }}
+        run: vp run build
+
+      - name: Dry-run Worker deploy
+        if: ${{ inputs.worker-dry-run-dir != '' }}
+        working-directory: ${{ inputs.worker-dry-run-dir }}
+        run: pnpm exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"

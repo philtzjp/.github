@@ -1,0 +1,135 @@
+name: rust-ci
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: GitHub Actions runner label (e.g. ubuntu-latest or macos-latest)
+        required: false
+        type: string
+        default: ubuntu-latest
+      toolchain:
+        description: Rust toolchain specification (auto-detected from rust-toolchain.toml or defaults to stable when empty)
+        required: false
+        type: string
+        default: ""
+      targets:
+        description: Comma-separated list of additional rustup targets
+        required: false
+        type: string
+        default: ""
+      submodules:
+        description: Checkout git submodules recursively
+        required: false
+        type: boolean
+        default: false
+      run-fmt:
+        description: Run cargo fmt --all -- --check
+        required: false
+        type: boolean
+        default: true
+      run-clippy:
+        description: Run cargo clippy --workspace --all-targets -- -D warnings
+        required: false
+        type: boolean
+        default: true
+      run-test:
+        description: Run cargo test --workspace
+        required: false
+        type: boolean
+        default: true
+      run-vp-verify:
+        description: Setup Vite+ and run vp run verify for mixed Rust/TypeScript repositories
+        required: false
+        type: boolean
+        default: false
+      timeout-minutes:
+        description: Job timeout in minutes
+        required: false
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: ${{ inputs.submodules && 'recursive' || 'false' }}
+
+      - name: Detect rust-toolchain file
+        id: detect-toolchain
+        if: ${{ inputs.toolchain == '' }}
+        shell: bash
+        run: |
+          if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
+            echo "has_file=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_file=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Rust toolchain
+        if: ${{ inputs.toolchain != '' || steps.detect-toolchain.outputs.has_file == 'false' }}
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: ${{ inputs.toolchain || 'stable' }}
+          components: rustfmt, clippy
+          targets: ${{ inputs.targets }}
+
+      - name: Ensure toolchain from rust-toolchain file
+        if: ${{ inputs.toolchain == '' && steps.detect-toolchain.outputs.has_file == 'true' }}
+        shell: bash
+        env:
+          RUST_TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          rustup show active-toolchain
+          rustup component add rustfmt clippy
+          if [ -n "$RUST_TARGETS" ]; then
+            IFS=',' read -ra target_list <<< "$RUST_TARGETS"
+            for target in "${target_list[@]}"; do
+              trimmed="$(echo "$target" | xargs)"
+              if [ -n "$trimmed" ]; then
+                rustup target add "$trimmed"
+              fi
+            done
+          fi
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Setup Vite+
+        if: ${{ inputs.run-vp-verify }}
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          cache: true
+          run-install: false
+
+      - name: Install JS dependencies
+        if: ${{ inputs.run-vp-verify }}
+        run: vp install --frozen-lockfile
+
+      - name: Check formatting
+        if: ${{ inputs.run-fmt }}
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy
+        if: ${{ inputs.run-clippy }}
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        if: ${{ inputs.run-test }}
+        run: cargo test --workspace
+
+      - name: Run Vite+ verify
+        if: ${{ inputs.run-vp-verify }}
+        run: vp run verify
