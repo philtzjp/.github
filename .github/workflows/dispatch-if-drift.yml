@@ -1,0 +1,93 @@
+name: dispatch-if-drift
+
+# 本番が main の期待する状態とずれているときだけ、deploy workflow を起動する。
+# ずれの判定は drift-command に任せる。終了コード 0 はずれなし、10 はずれあり、それ以外は失敗として扱う。
+# 起動は gh workflow run で行う。GITHUB_TOKEN でも workflow_dispatch は起動できるため、呼び出し側の job には actions: write だけが要る。
+# 本番を読むための資格情報は Environment の secret で渡す。この workflow は本番に書かない。
+
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: Workflow file or name to dispatch (for example deploy.yml)
+        required: true
+        type: string
+      drift-command:
+        description: Bash command that exits 0 when in sync, 10 when drifted, other codes on error
+        required: true
+        type: string
+      ref:
+        description: Ref the workflow is dispatched on
+        required: false
+        type: string
+        default: main
+      environment:
+        description: GitHub Environment whose secrets the drift command reads (empty uses none)
+        required: false
+        type: string
+        default: ""
+      setup-flyctl:
+        description: Install flyctl before running the drift command
+        required: false
+        type: boolean
+        default: false
+      timeout-minutes:
+        description: Job timeout in minutes
+        required: false
+        type: number
+        default: 10
+    secrets:
+      FLY_API_TOKEN:
+        description: Fly.io token the drift command reads with (also available through the Environment)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    environment: ${{ inputs.environment || null }}
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORKFLOW: ${{ inputs.workflow }}
+      REF: ${{ inputs.ref }}
+      DRIFT_COMMAND: ${{ inputs.drift-command }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
+        if: inputs.setup-flyctl
+
+      - name: Check drift
+        id: drift
+        run: |
+          set +e
+          bash -euo pipefail -c "$DRIFT_COMMAND"
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "drifted=false" >> "$GITHUB_OUTPUT" ;;
+            10) echo "drifted=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::drift-command failed with exit code $code"; exit "$code" ;;
+          esac
+
+      - name: Dispatch
+        if: steps.drift.outputs.drifted == 'true'
+        run: |
+          set -euo pipefail
+          # Skip while a run is already queued or in progress, so a slow deploy is not dispatched twice
+          active="$(gh run list --workflow "$WORKFLOW" --json status --jq '[.[] | select(.status != "completed")] | length')"
+          if [ "$active" != "0" ]; then
+            echo "$WORKFLOW already has $active active run(s); not dispatching"
+            exit 0
+          fi
+          gh workflow run "$WORKFLOW" --ref "$REF"
+          echo "Dispatched $WORKFLOW on $REF"
