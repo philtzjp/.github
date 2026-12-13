@@ -71,16 +71,21 @@ on:
         required: false
         type: number
         default: 0
+      environment:
+        description: GitHub Environment whose secrets and protection rules apply to the job (empty uses none)
+        required: false
+        type: string
+        default: ""
     secrets:
       ASC_ISSUER_ID:
         description: App Store Connect API Issuer ID
-        required: true
+        required: false
       ASC_KEY_ID:
         description: App Store Connect API Key ID
-        required: true
+        required: false
       ASC_PRIVATE_KEY:
         description: App Store Connect API private key (.p8 contents)
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -88,6 +93,7 @@ permissions:
 jobs:
   xcode-cloud:
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || null }}
     timeout-minutes: ${{ inputs.timeout-minutes > 0 && inputs.timeout-minutes || (inputs.action == 'deploy' && 90 || 40) }}
     steps:
       - name: Validate action
