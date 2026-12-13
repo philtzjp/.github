@@ -36,10 +36,6 @@ on:
         required: false
         type: number
         default: 10
-    secrets:
-      FLY_API_TOKEN:
-        description: Fly.io token the drift command reads with (also available through the Environment)
-        required: false
 
 permissions:
   contents: read
