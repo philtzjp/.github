@@ -1,0 +1,189 @@
+name: container-digest-bump
+
+# コンテナイメージのタグの最新のダイジェストを調べ、ファイルに固定したダイジェストと違えば、書き換える PR を 1 本のブランチで作る、または更新する。
+# 固定が最新と同じになったら、開いている PR を閉じる。PR にはラベルを付ける。既定の merge は philtz-organizer-bot が squash でマージする。
+# 呼び出し側の job には contents: write と pull-requests: write が要る。リポジトリの設定で、Actions が PR を作れるようにしておく。
+# 呼び出し側の例は philtzjp/bsky-pds の .github/workflows/pds-update.yml
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Image reference with a tag and no digest (for example ghcr.io/bluesky-social/pds:0.4)
+        required: true
+        type: string
+      file:
+        description: File that holds the image reference (a pin is written as image@sha256:...)
+        required: false
+        type: string
+        default: fly.toml
+      branch:
+        description: Rolling branch the bump commit is force-pushed to
+        required: false
+        type: string
+        default: bot/container-digest-bump
+      title:
+        description: Commit message and PR title (must satisfy conventions.yml)
+        required: false
+        type: string
+        default: "chore(repo): コンテナイメージのダイジェストを更新"
+      label:
+        description: Label added to the PR (empty adds none)
+        required: false
+        type: string
+        default: merge
+      base-branch:
+        description: Branch the PR targets
+        required: false
+        type: string
+        default: main
+      timeout-minutes:
+        description: Job timeout in minutes
+        required: false
+        type: number
+        default: 10
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: container-digest-bump-${{ inputs.branch }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ${{ inputs.image }}
+      FILE: ${{ inputs.file }}
+      BRANCH: ${{ inputs.branch }}
+      TITLE: ${{ inputs.title }}
+      LABEL: ${{ inputs.label }}
+      BASE: ${{ inputs.base-branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base-branch }}
+
+      - name: Bump digest
+        run: |
+          set -euo pipefail
+
+          if ! [[ "$IMAGE" =~ ^[^/@]+/[^@]+:[^@:/]+$ ]]; then
+            echo "::error::image must be <registry>/<repository>:<tag> without a digest: $IMAGE"
+            exit 1
+          fi
+          repo_full="${IMAGE%:*}"
+          tag="${IMAGE##*:}"
+          registry="${repo_full%%/*}"
+          repo="${repo_full#*/}"
+
+          # Anonymous pull token from the registry's challenge (ghcr.io, Docker Hub)
+          challenge="$(curl -s -D - -o /dev/null "https://$registry/v2/" | tr -d '\r' | grep -i '^www-authenticate: *bearer' || true)"
+          token=""
+          if [ -n "$challenge" ]; then
+            realm="$(sed -n 's/.*realm="\([^"]*\)".*/\1/p' <<<"$challenge")"
+            service="$(sed -n 's/.*service="\([^"]*\)".*/\1/p' <<<"$challenge")"
+            token="$(curl -fsS "$realm?service=$service&scope=repository:$repo:pull" | jq -r '.token // .access_token')"
+          fi
+          accept_index='application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json'
+          auth=()
+          if [ -n "$token" ]; then auth=(-H "Authorization: Bearer $token"); fi
+          reg() { curl -fsSL ${auth[@]+"${auth[@]}"} "$@"; }
+
+          new="$(reg -I -H "Accept: $accept_index" "https://$registry/v2/$repo/manifests/$tag" | tr -d '\r' | awk 'tolower($1)=="docker-content-digest:" {print $2}')"
+          if ! [[ "$new" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::could not resolve the digest of $IMAGE"
+            exit 1
+          fi
+
+          # Version and source revision from the image labels, best effort (linux/amd64)
+          labels() {
+            local m cfg
+            m="$(reg -H "Accept: $accept_index" "https://$registry/v2/$repo/manifests/$1")" || return 0
+            if jq -e '.manifests' >/dev/null <<<"$m"; then
+              m="$(reg -H "Accept: $accept_index" "https://$registry/v2/$repo/manifests/$(jq -r '[.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64")][0].digest' <<<"$m")")" || return 0
+            fi
+            cfg="$(jq -r '.config.digest' <<<"$m")"
+            reg "https://$registry/v2/$repo/blobs/$cfg" | jq -r '.config.Labels // {} | [(."org.opencontainers.image.version" // ""), (."org.opencontainers.image.revision" // ""), (."org.opencontainers.image.source" // "")] | join("|")' || true
+          }
+
+          image_re="$(sed -E 's/[][\.*^$/+?(){}|]/\\&/g' <<<"$IMAGE")"
+          if ! grep -qE "$image_re" "$FILE"; then
+            echo "::error::$FILE does not contain $IMAGE"
+            exit 1
+          fi
+          old="$(grep -oE "${image_re}@sha256:[0-9a-f]{64}" "$FILE" | head -n1 | sed 's/.*@//' || true)"
+
+          close_open_pr() {
+            local n
+            n="$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')"
+            if [ -n "$n" ]; then
+              gh pr close "$n" --delete-branch
+            fi
+          }
+
+          if [ "$old" = "$new" ]; then
+            echo "$FILE is already pinned to $new"
+            close_open_pr
+            exit 0
+          fi
+
+          git fetch origin "$BRANCH" 2>/dev/null || true
+          pr="$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$pr" ] && git show "origin/$BRANCH:$FILE" 2>/dev/null | grep -q "$new"; then
+            echo "PR #$pr already pins $new"
+            [ -z "$LABEL" ] || gh pr edit "$pr" --add-label "$LABEL"
+            exit 0
+          fi
+
+          sed -E "s#${image_re}(@sha256:[0-9a-f]{64})?#${IMAGE}@${new}#g" "$FILE" > "$FILE.new" && mv "$FILE.new" "$FILE"
+
+          IFS="|" read -r new_ver new_rev src <<<"$(labels "$new")" || true
+          old_ver=""; old_rev=""
+          if [ -n "$old" ]; then
+            IFS="|" read -r old_ver old_rev _ <<<"$(labels "$old")" || true
+          fi
+
+          {
+            echo "✳︎ github-actions-bot"
+            echo
+            echo "## 背景"
+            echo
+            echo "- \`$IMAGE\` は移動するタグで、中身がコミットなしで変わる。\`$FILE\` にダイジェストで固定し、版の変更を PR に残す"
+            echo "- 最新のダイジェストに更新する"
+            echo
+            echo "## 作業範囲"
+            echo
+            echo "- \`$FILE\` の \`$IMAGE\` のダイジェストを更新する"
+            echo "    - 旧: \`${old:-未固定}\`${old_ver:+(版 $old_ver)}"
+            echo "    - 新: \`$new\`${new_ver:+(版 $new_ver)}"
+            if [ -n "${src:-}" ] && [ -n "${new_rev:-}" ]; then
+              if [ -n "$old_rev" ]; then
+                echo "- 上流の差分: $src/compare/$old_rev...$new_rev"
+              else
+                echo "- 上流のコミット: $src/commit/$new_rev"
+              fi
+            fi
+            echo "- 本番への反映は、deploy workflow の起動で行う。この PR では起動しない"
+          } > /tmp/pr-body.md
+
+          label_args=(); create_label=()
+          if [ -n "$LABEL" ]; then label_args=(--add-label "$LABEL"); create_label=(--label "$LABEL"); fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add "$FILE"
+          git commit -m "$TITLE"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$TITLE" --body-file /tmp/pr-body.md ${label_args[@]+"${label_args[@]}"}
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title "$TITLE" --body-file /tmp/pr-body.md ${create_label[@]+"${create_label[@]}"}
+          fi
