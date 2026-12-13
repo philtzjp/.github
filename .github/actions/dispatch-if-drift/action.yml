@@ -1,0 +1,71 @@
+name: dispatch-if-drift
+description: Dispatch a workflow only when production differs from the state main expects
+
+# ずれの判定は drift-command に任せる。終了コード 0 はずれなし、10 はずれあり、それ以外は失敗として扱う。
+# Reusable workflow は呼び出された job で Environment の secret を読めないため、Composite action にしている。
+# 呼び出し側の job に environment を指定し、その secret を fly-api-token に渡す。呼び出し側の job には actions: write が要る。
+# この action は本番に書かない。呼び出し側で actions/checkout を済ませておく。
+
+inputs:
+  workflow:
+    description: Workflow file or name to dispatch (for example deploy.yml)
+    required: true
+  drift-command:
+    description: Bash command that exits 0 when in sync, 10 when drifted, other codes on error
+    required: true
+  ref:
+    description: Ref the workflow is dispatched on
+    required: false
+    default: main
+  setup-flyctl:
+    description: Install flyctl before running the drift command
+    required: false
+    default: "false"
+  fly-api-token:
+    description: Fly.io token the drift command reads with
+    required: false
+    default: ""
+  github-token:
+    description: Token used to list and dispatch workflow runs
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
+      if: inputs.setup-flyctl == 'true'
+
+    - name: Check drift
+      id: drift
+      shell: bash
+      env:
+        DRIFT_COMMAND: ${{ inputs.drift-command }}
+        FLY_API_TOKEN: ${{ inputs.fly-api-token }}
+      run: |
+        set +e
+        bash -euo pipefail -c "$DRIFT_COMMAND"
+        code=$?
+        set -e
+        case "$code" in
+          0) echo "drifted=false" >> "$GITHUB_OUTPUT" ;;
+          10) echo "drifted=true" >> "$GITHUB_OUTPUT" ;;
+          *) echo "::error::drift-command failed with exit code $code"; exit "$code" ;;
+        esac
+
+    - name: Dispatch
+      if: steps.drift.outputs.drifted == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        WORKFLOW: ${{ inputs.workflow }}
+        REF: ${{ inputs.ref }}
+      run: |
+        set -euo pipefail
+        active="$(gh run list --workflow "$WORKFLOW" --json status --jq '[.[] | select(.status != "completed")] | length')"
+        if [ "$active" != "0" ]; then
+          echo "$WORKFLOW already has $active active run(s); not dispatching"
+          exit 0
+        fi
+        gh workflow run "$WORKFLOW" --ref "$REF"
+        echo "Dispatched $WORKFLOW on $REF"
