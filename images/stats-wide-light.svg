@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="410" viewBox="0 0 900 410" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'>
-<title>Philtz on GitHub: 36 repositories; 9,412 commits in the last 52 weeks; languages: Rust 50.0%, TypeScript 26.1%, C++ 10.6%, Vue 3.0%, JavaScript 2.4%, Python 2.1%, Swift 1.5%, CMake 1.1%, Other 3.3%</title>
+<title>Philtz on GitHub: 36 repositories; 9,832 commits in the last 52 weeks; languages: Rust 50.7%, TypeScript 24.9%, C++ 10.8%, Vue 2.9%, JavaScript 2.4%, Python 2.3%, Swift 1.5%, CMake 1.1%, Other 3.4%</title>
 <rect x="0.5" y="0.5" width="295.0" height="231.0" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="24.0" y="40.0" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Repositories</text>
 <text x="24.0" y="106.0" font-size="60" font-weight="600" fill="#1f2328" text-anchor="start">36</text>
@@ -8,7 +8,7 @@
 <text x="24.0" y="208.0" font-size="18" font-weight="400" fill="#59636e" text-anchor="start">106 archived</text>
 <rect x="308.5" y="0.5" width="591.0" height="231.0" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="332.0" y="40.0" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Commits in the last 52 weeks</text>
-<text x="876.0" y="40.0" font-size="16" font-weight="600" fill="#1f2328" text-anchor="end">9,412</text>
+<text x="876.0" y="40.0" font-size="16" font-weight="600" fill="#1f2328" text-anchor="end">9,832</text>
 <rect x="332.00" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
 <rect x="332.00" y="173.46" width="7.46" height="9.34" rx="1" fill="#1f2328"/>
 <rect x="342.46" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
@@ -124,29 +124,29 @@
 <rect x="855.08" y="156.50" width="7.46" height="26.30" rx="1" fill="#1f2328"/>
 <text x="858.8" y="203.8" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">Dec</text>
 <rect x="865.54" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
-<rect x="865.54" y="176.60" width="7.46" height="6.20" rx="1" fill="#1f2328"/>
+<rect x="865.54" y="133.95" width="7.46" height="48.85" rx="1" fill="#1f2328"/>
 <rect x="0.5" y="244.5" width="899.0" height="164.8" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="24.0" y="284.0" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Languages</text>
 <clipPath id="language-bar"><rect x="24" y="296.8" width="852" height="11" rx="5.5"/></clipPath>
-<g clip-path="url(#language-bar)"><rect x="24.00" y="296.8" width="426.34" height="11" fill="#dea584"/><rect x="450.34" y="296.8" width="222.02" height="11" fill="#3178c6"/><rect x="672.37" y="296.8" width="90.72" height="11" fill="#f34b7d"/><rect x="763.09" y="296.8" width="25.33" height="11" fill="#41b883"/><rect x="788.42" y="296.8" width="20.63" height="11" fill="#f1e05a"/><rect x="809.05" y="296.8" width="17.60" height="11" fill="#3572A5"/><rect x="826.65" y="296.8" width="12.43" height="11" fill="#F05138"/><rect x="839.08" y="296.8" width="9.19" height="11" fill="#DA3434"/><rect x="848.27" y="296.8" width="27.73" height="11" fill="#8b949e"/></g>
+<g clip-path="url(#language-bar)"><rect x="24.00" y="296.8" width="431.95" height="11" fill="#dea584"/><rect x="455.95" y="296.8" width="211.73" height="11" fill="#3178c6"/><rect x="667.67" y="296.8" width="91.78" height="11" fill="#f34b7d"/><rect x="759.46" y="296.8" width="24.71" height="11" fill="#41b883"/><rect x="784.17" y="296.8" width="20.78" height="11" fill="#f1e05a"/><rect x="804.95" y="296.8" width="19.89" height="11" fill="#3572A5"/><rect x="824.83" y="296.8" width="12.54" height="11" fill="#F05138"/><rect x="837.37" y="296.8" width="9.30" height="11" fill="#DA3434"/><rect x="846.67" y="296.8" width="29.33" height="11" fill="#8b949e"/></g>
 <circle cx="28.7" cy="329.1" r="4.7" fill="#dea584"/>
 <text x="39.9" y="333.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Rust</text>
-<text x="282.0" y="333.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">50.0%</text>
+<text x="282.0" y="333.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">50.7%</text>
 <circle cx="28.7" cy="355.1" r="4.7" fill="#3178c6"/>
 <text x="39.9" y="359.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">TypeScript</text>
-<text x="282.0" y="359.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">26.1%</text>
+<text x="282.0" y="359.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">24.9%</text>
 <circle cx="28.7" cy="381.1" r="4.7" fill="#f34b7d"/>
 <text x="39.9" y="385.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">C++</text>
-<text x="282.0" y="385.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">10.6%</text>
+<text x="282.0" y="385.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">10.8%</text>
 <circle cx="312.7" cy="329.1" r="4.7" fill="#41b883"/>
 <text x="323.9" y="333.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Vue</text>
-<text x="566.0" y="333.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">3.0%</text>
+<text x="566.0" y="333.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">2.9%</text>
 <circle cx="312.7" cy="355.1" r="4.7" fill="#f1e05a"/>
 <text x="323.9" y="359.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">JavaScript</text>
 <text x="566.0" y="359.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">2.4%</text>
 <circle cx="312.7" cy="381.1" r="4.7" fill="#3572A5"/>
 <text x="323.9" y="385.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Python</text>
-<text x="566.0" y="385.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">2.1%</text>
+<text x="566.0" y="385.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">2.3%</text>
 <circle cx="596.7" cy="329.1" r="4.7" fill="#F05138"/>
 <text x="607.9" y="333.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Swift</text>
 <text x="876.0" y="333.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">1.5%</text>
@@ -155,5 +155,5 @@
 <text x="876.0" y="359.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">1.1%</text>
 <circle cx="596.7" cy="381.1" r="4.7" fill="#8b949e"/>
 <text x="607.9" y="385.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Other</text>
-<text x="876.0" y="385.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">3.3%</text>
+<text x="876.0" y="385.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">3.4%</text>
 </svg>
