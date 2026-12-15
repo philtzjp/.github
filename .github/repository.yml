@@ -2,9 +2,11 @@ category: meta
 visibility: public
 exemptions:
   - rule: markdown-files
+    kind: other
     reason: profile/README.md は GitHub が組織のプロフィールの画面に表示するファイルで、置き場所が GitHub で決まっている
-    expires: 2027-12-31
+    expires: 2027-12-01
     paths: [profile/README.md]
   - rule: pull-request-ci
+    kind: other
     reason: package.json、Cargo.toml、Xcode のプロジェクトがなく、Reusable Workflow と、それが呼ぶ package.json のないスクリプトだけを置くので、Reusable CI で検査できるものがない
-    expires: 2027-12-31
+    expires: 2027-12-01

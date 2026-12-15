@@ -90,7 +90,7 @@ jobs:
           fi
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        uses: voidzero-dev/setup-vp@3496cbd4e491436c9ab28d631857a07692cf5a74 # v1.23.0
         with:
           cache: true
           run-install: false
@@ -101,6 +101,8 @@ jobs:
         run: vp install --frozen-lockfile
 
       - name: Verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: vp run verify
 
       - name: Typecheck
