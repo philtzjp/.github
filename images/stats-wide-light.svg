@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="588" viewBox="0 0 900 588" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'>
-<title>Philtz on GitHub: 38 repositories; 10,874 commits in the last 52 weeks; languages: Rust 44.0%, TypeScript 26.7%, C++ 12.9%, Swift 5.2%, Vue 2.5%, JavaScript 2.1%, Python 2.0%, CMake 1.3%, Other 3.4%; models in the last 6 months: Claude Opus 5.5 50.3%, Gemini 4 Neon 28.7%, Claude Opus 5 6.1%, Claude Sonnet 5.5 2.9%, Gemini 4 Carbon 2.1%, Claude Opus 4.8 1.6%, Claude Fable 5 1.6%, Claude Fable 5.2 1.2%, Other 5.4%</title>
+<title>Philtz on GitHub: 38 repositories; 10,888 commits in the last 52 weeks; languages: Rust 44.0%, TypeScript 26.7%, C++ 12.9%, Swift 5.2%, Vue 2.5%, JavaScript 2.1%, Python 2.0%, CMake 1.3%, Other 3.4%; models in the last 6 months: Claude Opus 5.5 49.9%, Gemini 4 Neon 28.5%, Claude Opus 5 6.1%, Claude Sonnet 5.5 2.9%, Gemini 4 Carbon 2.1%, Claude Opus 4.8 1.6%, Claude Fable 5 1.6%, Claude Opus 5.6 1.5%, Other 5.8%</title>
 <rect x="0.5" y="0.5" width="295.0" height="231.0" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="24.0" y="40.0" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Repositories</text>
 <text x="24.0" y="106.0" font-size="60" font-weight="600" fill="#1f2328" text-anchor="start">38</text>
@@ -8,7 +8,7 @@
 <text x="24.0" y="208.0" font-size="18" font-weight="400" fill="#59636e" text-anchor="start">112 archived</text>
 <rect x="308.5" y="0.5" width="591.0" height="231.0" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="332.0" y="40.0" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Commits in the last 52 weeks</text>
-<text x="876.0" y="40.0" font-size="16" font-weight="600" fill="#1f2328" text-anchor="end">10,874</text>
+<text x="876.0" y="40.0" font-size="16" font-weight="600" fill="#1f2328" text-anchor="end">10,888</text>
 <rect x="332.00" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
 <rect x="332.00" y="176.81" width="7.46" height="5.99" rx="1" fill="#1f2328"/>
 <rect x="342.46" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
@@ -124,11 +124,11 @@
 <rect x="855.08" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
 <rect x="855.08" y="98.30" width="7.46" height="84.50" rx="1" fill="#1f2328"/>
 <rect x="865.54" y="59.20" width="7.46" height="123.60" rx="1" fill="#eff2f5"/>
-<rect x="865.54" y="177.62" width="7.46" height="5.18" rx="1" fill="#1f2328"/>
+<rect x="865.54" y="176.20" width="7.46" height="6.60" rx="1" fill="#1f2328"/>
 <rect x="0.5" y="244.5" width="899.0" height="164.8" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="24.0" y="284.0" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Languages</text>
 <clipPath id="language-bar"><rect x="24" y="296.8" width="852" height="11" rx="5.5"/></clipPath>
-<g clip-path="url(#language-bar)"><rect x="24.00" y="296.8" width="374.81" height="11" fill="#dea584"/><rect x="398.81" y="296.8" width="227.27" height="11" fill="#3178c6"/><rect x="626.08" y="296.8" width="109.68" height="11" fill="#f34b7d"/><rect x="735.76" y="296.8" width="44.63" height="11" fill="#F05138"/><rect x="780.38" y="296.8" width="21.38" height="11" fill="#41b883"/><rect x="801.77" y="296.8" width="17.56" height="11" fill="#f1e05a"/><rect x="819.33" y="296.8" width="16.80" height="11" fill="#3572A5"/><rect x="836.13" y="296.8" width="10.85" height="11" fill="#DA3434"/><rect x="846.98" y="296.8" width="29.02" height="11" fill="#8b949e"/></g>
+<g clip-path="url(#language-bar)"><rect x="24.00" y="296.8" width="374.71" height="11" fill="#dea584"/><rect x="398.71" y="296.8" width="227.49" height="11" fill="#3178c6"/><rect x="626.20" y="296.8" width="109.60" height="11" fill="#f34b7d"/><rect x="735.81" y="296.8" width="44.59" height="11" fill="#F05138"/><rect x="780.40" y="296.8" width="21.38" height="11" fill="#41b883"/><rect x="801.78" y="296.8" width="17.55" height="11" fill="#f1e05a"/><rect x="819.33" y="296.8" width="16.79" height="11" fill="#3572A5"/><rect x="836.12" y="296.8" width="10.85" height="11" fill="#DA3434"/><rect x="846.97" y="296.8" width="29.03" height="11" fill="#8b949e"/></g>
 <circle cx="28.7" cy="329.1" r="4.7" fill="#dea584"/>
 <text x="39.9" y="333.8" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Rust</text>
 <text x="282.0" y="333.8" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">44.0%</text>
@@ -159,13 +159,13 @@
 <rect x="0.5" y="422.3" width="899.0" height="164.8" rx="12" fill="none" stroke="#d1d9e0"/>
 <text x="24.0" y="461.8" font-size="16" font-weight="600" fill="#59636e" text-anchor="start">Models in the last 6 months</text>
 <clipPath id="model-bar"><rect x="24" y="474.6" width="852" height="11" rx="5.5"/></clipPath>
-<g clip-path="url(#model-bar)"><rect x="24.00" y="474.6" width="428.16" height="11" fill="#d97757"/><rect x="452.16" y="474.6" width="244.60" height="11" fill="#4285f4"/><rect x="696.77" y="474.6" width="51.95" height="11" fill="#c4623f"/><rect x="748.72" y="474.6" width="25.11" height="11" fill="#e59572"/><rect x="773.83" y="474.6" width="18.18" height="11" fill="#1a73e8"/><rect x="792.01" y="474.6" width="13.85" height="11" fill="#b55233"/><rect x="805.87" y="474.6" width="13.42" height="11" fill="#ecae93"/><rect x="819.29" y="474.6" width="10.39" height="11" fill="#d97757"/><rect x="829.68" y="474.6" width="46.32" height="11" fill="#8b949e"/></g>
+<g clip-path="url(#model-bar)"><rect x="24.00" y="474.6" width="425.35" height="11" fill="#d97757"/><rect x="449.35" y="474.6" width="243.00" height="11" fill="#4285f4"/><rect x="692.35" y="474.6" width="51.61" height="11" fill="#c4623f"/><rect x="743.96" y="474.6" width="24.94" height="11" fill="#e59572"/><rect x="768.91" y="474.6" width="18.06" height="11" fill="#1a73e8"/><rect x="786.97" y="474.6" width="13.76" height="11" fill="#b55233"/><rect x="800.73" y="474.6" width="13.33" height="11" fill="#ecae93"/><rect x="814.07" y="474.6" width="12.90" height="11" fill="#d97757"/><rect x="826.97" y="474.6" width="49.03" height="11" fill="#8b949e"/></g>
 <circle cx="28.7" cy="506.9" r="4.7" fill="#d97757"/>
 <text x="39.9" y="511.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Claude Opus 5.5</text>
-<text x="282.0" y="511.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">50.3%</text>
+<text x="282.0" y="511.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">49.9%</text>
 <circle cx="28.7" cy="532.9" r="4.7" fill="#4285f4"/>
 <text x="39.9" y="537.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Gemini 4 Neon</text>
-<text x="282.0" y="537.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">28.7%</text>
+<text x="282.0" y="537.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">28.5%</text>
 <circle cx="28.7" cy="558.9" r="4.7" fill="#c4623f"/>
 <text x="39.9" y="563.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Claude Opus 5</text>
 <text x="282.0" y="563.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">6.1%</text>
@@ -182,9 +182,9 @@
 <text x="607.9" y="511.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Claude Fable 5</text>
 <text x="876.0" y="511.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">1.6%</text>
 <circle cx="596.7" cy="532.9" r="4.7" fill="#d97757"/>
-<text x="607.9" y="537.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Claude Fable 5.2</text>
-<text x="876.0" y="537.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">1.2%</text>
+<text x="607.9" y="537.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Claude Opus 5.6</text>
+<text x="876.0" y="537.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">1.5%</text>
 <circle cx="596.7" cy="558.9" r="4.7" fill="#8b949e"/>
 <text x="607.9" y="563.6" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Other</text>
-<text x="876.0" y="563.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">5.4%</text>
+<text x="876.0" y="563.6" font-size="13" font-weight="400" fill="#59636e" text-anchor="end">5.8%</text>
 </svg>
