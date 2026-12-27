@@ -1,0 +1,33 @@
+name: private-git-dependency
+description: Let cargo and git fetch one private philtzjp repository with a read-only deploy key
+
+inputs:
+  repository:
+    description: Repository to read, as owner/name
+    required: true
+  ssh-key:
+    description: Private half of the read-only deploy key
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Configure read access
+      shell: bash
+      env:
+        DEPENDENCY_REPOSITORY: ${{ inputs.repository }}
+        DEPENDENCY_SSH_KEY: ${{ inputs.ssh-key }}
+      run: |
+        set -euo pipefail
+        if [ -z "$DEPENDENCY_SSH_KEY" ]; then
+          echo "::error::The deploy key for $DEPENDENCY_REPOSITORY is empty"
+          exit 1
+        fi
+        mkdir -p ~/.ssh
+        chmod 700 ~/.ssh
+        (umask 077 && printf '%s\n' "$DEPENDENCY_SSH_KEY" > ~/.ssh/private-git-dependency)
+        echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/private-git-dependency-hosts
+        git config --global core.sshCommand "ssh -i ~/.ssh/private-git-dependency -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/private-git-dependency-hosts"
+        git config --global "url.ssh://git@github.com/${DEPENDENCY_REPOSITORY}.git.insteadOf" "https://github.com/${DEPENDENCY_REPOSITORY}.git"
+        echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+        git ls-remote --exit-code "https://github.com/${DEPENDENCY_REPOSITORY}.git" HEAD > /dev/null
