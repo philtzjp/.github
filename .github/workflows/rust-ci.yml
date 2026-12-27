@@ -48,6 +48,15 @@ on:
         required: false
         type: number
         default: 30
+      private-git-repository:
+        description: Private philtzjp repository that cargo fetches as a git dependency (e.g. philtzjp/wrac)
+        required: false
+        type: string
+        default: ""
+    secrets:
+      private-git-ssh-key:
+        description: Read-only deploy key for private-git-repository
+        required: false
 
 permissions:
   contents: read
@@ -103,6 +112,13 @@ jobs:
               fi
             done
           fi
+
+      - name: Allow reading the private git dependency
+        if: ${{ inputs.private-git-repository != '' }}
+        uses: philtzjp/.github/.github/actions/private-git-dependency@1fa7b65c065283417db12badb9c89f4144aa24c3
+        with:
+          repository: ${{ inputs.private-git-repository }}
+          ssh-key: ${{ secrets.private-git-ssh-key }}
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
